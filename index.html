@@ -1092,7 +1092,6 @@ async function loadBookmarkShareFromLocation() {
     docTitleEl.textContent = 'Untitled';
     updateDocumentTitle();
     wcEl.style.display = 'none';
-    updateReloadNotice();
   }
 
   if (payload.theme) {
@@ -1278,7 +1277,6 @@ function activateFile(id) {
   buildFileList();
   renderPreview();
   updateWC();
-  updateReloadNotice();
   editorEl.focus();
   if (window.innerWidth <= 700) closeSidebar();
 }
@@ -1290,7 +1288,6 @@ function deleteFile(id) {
     previewEl.innerHTML = '<div class="empty-preview"><div class="empty-icon">✍️</div><span>Start typing to preview live</span></div>';
     docTitleEl.textContent = 'Untitled'; wcEl.style.display = 'none';
     updateDocumentTitle();
-    updateReloadNotice();
   }
   buildFileList();
   const keys = Object.keys(files);
@@ -1306,7 +1303,6 @@ function clearHistory() {
   wcEl.style.display = 'none';
   unsaved = false;
   udot.classList.remove('show');
-  updateReloadNotice();
   buildFileList();
   try { sessionStorage.removeItem(WORKSPACE_STATE_KEY); } catch {}
   try { localStorage.removeItem(WORKSPACE_MIGRATION_KEY); } catch {}
