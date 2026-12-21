@@ -113,41 +113,6 @@ html,body { height:100%; font-family:var(--font-body); background:var(--bg); col
 .unsaved-dot { width:7px; height:7px; border-radius:50%; background:var(--accent2); flex-shrink:0; display:none; }
 .unsaved-dot.show { display:block; }
 .header-right { display:flex; gap:4px; align-items:center; flex-shrink:0; }
-.header-action-btn {
-  width:32px;
-  height:32px;
-  padding:0;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:999px;
-  color:var(--text-muted);
-  cursor:pointer;
-  font-size:11.5px;
-  font-family:var(--font-body);
-  display:inline-flex;
-  align-items:center;
-  gap:0;
-  transition:background .13s,color .13s,border-color .13s,opacity .13s;
-  white-space:nowrap;
-  flex-shrink:0;
-  line-height:1;
-}
-.header-action-btn svg {
-  width:16px;
-  height:16px;
-  display:block;
-  stroke:currentColor;
-  fill:none;
-  stroke-width:2;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-  transform: translateX(6px) translateY(-1px);
-}
-.header-action-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(16,163,127,.07); }
-.header-action-btn:disabled { opacity:.45; cursor:not-allowed; border-color:var(--border); color:var(--text-muted); background:var(--surface); }
-.header-action-btn.dirty { border-color:rgba(224,108,117,.35); color:#ffb4bb; background:rgba(224,108,117,.12); }
-.reload-notice { display:none; align-items:center; gap:6px; padding:3px 8px; border-radius:999px; background:rgba(224,108,117,.14); color:#ffb4bb; border:1px solid rgba(224,108,117,.35); white-space:nowrap; }
-.reload-notice.show { display:flex; }
 .theme-select, .font-size-select { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:6px; font-size:11.5px; padding:3px 6px; cursor:pointer; font-family:var(--font-body); outline:none; }
 .theme-select:hover { border-color:var(--accent); }
 .font-size-select:hover { border-color:var(--accent); }
@@ -230,11 +195,6 @@ body.theme-light .md code:not(pre code) { background: #eee; color: #b71c1c; bord
 body.theme-light .code-header { background: #e0e0e0; border-color: #ccc; }
 body.theme-light .code-lang { color: #222; font-weight: 500; }
 body.theme-light .copy-btn { border-color: #aaa; color: #222; font-weight: 500; }
-body.theme-light .header-action-btn { background: #f7f7f7; color: #333; }
-body.theme-light .header-action-btn:hover { background: rgba(14, 138, 108, 0.08); color: #0e8a6c; }
-body.theme-light .header-action-btn:disabled { background: #f7f7f7; color: #777; }
-body.theme-light .header-action-btn.dirty { background: rgba(176, 0, 32, 0.08); color: #a00020; border-color: rgba(176, 0, 32, 0.2); }
-body.theme-light .reload-notice { background: rgba(176, 0, 32, 0.08); color: #a00020; border-color: rgba(176, 0, 32, 0.2); }
 body.theme-light #drop-overlay { background: rgba(14, 138, 108, 0.08); border-color: rgba(14, 138, 108, 0.7); }
 body.theme-light .drop-overlay-content { background: rgba(255,255,255,.96); border-color: rgba(14, 138, 108, 0.25); }
 body.theme-light .md pre code { background: #fdfdfd !important; color: #24292e !important; }
@@ -252,11 +212,6 @@ body.theme-eink .md code:not(pre code) { background: #fff; color: #000; border: 
 body.theme-eink .code-header { background: #fff; border-color: #000; }
 body.theme-eink .code-lang { color: #000; font-weight: bold; }
 body.theme-eink .copy-btn { border: 2px solid #000; color: #000; font-weight: bold; }
-body.theme-eink .header-action-btn { border: 2px solid #000; color: #000; background: #fff; font-weight: bold; }
-body.theme-eink .header-action-btn:hover { background: #fff; color: #000; }
-body.theme-eink .header-action-btn:disabled { background: #fff; color: #666; }
-body.theme-eink .header-action-btn.dirty { background: #fff; color: #000; border-color: #000; }
-body.theme-eink .reload-notice { background: #fff; color: #000; border: 2px solid #000; }
 body.theme-eink #drop-overlay { background: rgba(255,255,255,.92); border: 3px dashed #000; }
 body.theme-eink .drop-overlay-content { background: #fff; border: 2px solid #000; color: #000; box-shadow:none; }
 body.theme-eink .md pre code { background: #fff !important; color: #000 !important; }
@@ -348,7 +303,7 @@ body.theme-eink .hljs-subst, body.theme-eink .hljs-variable, body.theme-eink .hl
 }
 
 @media (max-width:400px) {
-  #word-count, #share-btn { display:none !important; }
+  #word-count, #share-btn, #copy-markdown-btn { display:none !important; }
 }
 
 @keyframes fadeSlide { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
@@ -412,17 +367,6 @@ body.theme-eink .hljs-subst, body.theme-eink .hljs-variable, body.theme-eink .hl
         <span class="unsaved-dot" id="unsaved-dot"></span>
       </div>
       <div class="header-right">
-        <button type="button" id="reload-btn" class="icon-btn" title="Reload" aria-label="Reload">↻</button>
-        <div class="reload-notice" id="reload-notice">
-          <span id="reload-text">File changed</span>
-        </div>
-        <button type="button" id="reload-btn" class="header-action-btn" title="Reload the active file from disk" aria-label="Reload active file">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 6v5h-5" />
-            <path d="M4 18v-5h5" />
-            <path d="M20 11a8 8 0 1 0 1.2 4.2" />
-          </svg>
-        </button>
         <select id="theme-select" class="theme-select">
           <option value="dark">🌑 Dark</option>
           <option value="light">☀️ Light</option>
@@ -440,6 +384,7 @@ body.theme-eink .hljs-subst, body.theme-eink .hljs-variable, body.theme-eink .hl
           <button class="view-tab active" id="tab-split">Split</button>
           <button class="view-tab" id="tab-preview">Preview</button>
         </div>
+        <button class="icon-btn" id="copy-markdown-btn" title="Copy complete Markdown" aria-label="Copy complete Markdown">📋</button>
         <button class="icon-btn" id="share-btn" title="Get Sharable Link">🔗</button>
       </div>
     </header>
@@ -490,7 +435,6 @@ body.theme-eink .hljs-subst, body.theme-eink .hljs-variable, body.theme-eink .hl
 const SHARED_DATA_URL = './__shared_target__';
 const WORKSPACE_STATE_KEY = 'md-editor-session-v2';
 const WORKSPACE_MIGRATION_KEY = 'md-editor-v1';
-const FILE_WATCH_INTERVAL_MS = 4000;
 const HANDLE_DB_NAME = 'md-editor-handles-v1';
 const HANDLE_STORE_NAME = 'handles';
 
@@ -668,12 +612,10 @@ const udot       = document.getElementById('unsaved-dot');
 const workspace  = document.getElementById('workspace');
 const fileInputEl = document.getElementById('file-input');
 const fontSizeSelect = document.getElementById('font-size-select');
-const reloadNoticeEl = document.getElementById('reload-notice');
-const reloadTextEl = document.getElementById('reload-text');
-const reloadBtnEl = document.getElementById('reload-btn');
 const clearHistoryBtnEl = document.getElementById('clear-history-btn');
 const dropOverlayEl = document.getElementById('drop-overlay');
 const newFileBtnEl = document.getElementById('new-file-btn');
+const copyMarkdownBtnEl = document.getElementById('copy-markdown-btn');
 const shareBtnEl = document.getElementById('share-btn');
 const shareModalEl = document.getElementById('share-modal');
 const shareModalBackdropEl = document.getElementById('share-modal-backdrop');
@@ -685,9 +627,6 @@ const shareCopyBtnEl = document.getElementById('share-copy-btn');
 const shareLinkWrapEl = document.getElementById('share-link-wrap');
 const shareModalActionsEl = document.getElementById('share-modal-actions');
 
-let fileWatchTimer = null;
-let fileWatchBusy = false;
-let reloadNoticeTimer = null;
 let dragDepth = 0;
 
 const BOOKMARK_SHARE_FORMAT_VERSION = 1;
@@ -695,6 +634,43 @@ const BOOKMARK_SHARE_FLAG_COMPRESSED = 1;
 const BOOKMARK_SHARE_URL_LIMIT = 20000;
 const bookmarkEncoder = new TextEncoder();
 const bookmarkDecoder = new TextDecoder();
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  const copied = document.execCommand('copy');
+  textarea.remove();
+  if (!copied) throw new Error('Clipboard is unavailable');
+}
+
+async function copyCompleteMarkdown() {
+  if (!activeId || !files[activeId]) return;
+  const originalLabel = copyMarkdownBtnEl.textContent;
+  try {
+    await copyTextToClipboard(editorEl.value);
+    copyMarkdownBtnEl.textContent = '✓';
+    copyMarkdownBtnEl.title = 'Copied complete Markdown';
+    setTimeout(() => {
+      copyMarkdownBtnEl.textContent = originalLabel;
+      copyMarkdownBtnEl.title = 'Copy complete Markdown';
+    }, 1500);
+  } catch (error) {
+    console.error('Copy Markdown failed', error);
+    copyMarkdownBtnEl.title = 'Clipboard is unavailable';
+  }
+}
+
+copyMarkdownBtnEl.addEventListener('click', copyCompleteMarkdown);
 
 // ── Scroll Sync ──────────────────────────────────────
 let isSyncingEditorScroll = false;
@@ -1087,9 +1063,6 @@ async function loadBookmarkShareFromLocation() {
       content: file?.content || '',
       handle: null,
       sourceKey: null,
-      lastModified: null,
-      size: null,
-      externallyModified: false
     };
     createdIds.push(id);
   });
@@ -1175,9 +1148,6 @@ function newFile(name = 'Untitled', content = '', handle = null) {
     content,
     handle,
     sourceKey: null,
-    lastModified: null,
-    size: null,
-    externallyModified: false
   };
   buildFileList();
   activateFile(id);
@@ -1210,8 +1180,7 @@ function upsertExistingFile(id, { name, content, handle = files[id].handle || nu
   target.name = name;
   target.content = content;
   target.handle = handle;
-  target.sourceKey = buildSourceKey(fileSnapshot || { name, lastModified: target.lastModified, size: target.size });
-  if (fileSnapshot) updateFileSnapshot(target, fileSnapshot);
+  target.sourceKey = buildSourceKey(fileSnapshot || { name });
   if (target.handle) persistHandleForFile(id);
   buildFileList();
   activateFile(id);
@@ -1227,7 +1196,6 @@ async function openOrActivateFile({ name, content, handle = null, fileSnapshot =
   const id = newFile(name, content, handle);
   const target = files[id];
   target.sourceKey = buildSourceKey(fileSnapshot || { name });
-  if (fileSnapshot) updateFileSnapshot(target, fileSnapshot);
   if (target.handle) persistHandleForFile(id);
   return id;
 }
@@ -1267,98 +1235,6 @@ async function importFileHandles(handles) {
     const content = await file.text();
     await openOrActivateFile({ name: file.name, content, handle, fileSnapshot: file });
   }
-}
-function updateFileSnapshot(targetFile, sourceFile) {
-  if (!targetFile || !sourceFile) return;
-  targetFile.lastModified = sourceFile.lastModified ?? null;
-  targetFile.size = sourceFile.size ?? null;
-  targetFile.externallyModified = false;
-}
-function updateReloadButtonState() {
-  const activeFile = activeId ? files[activeId] : null;
-  const canReload = !!activeFile;
-  reloadBtnEl.disabled = !canReload;
-  reloadBtnEl.title = activeFile
-    ? (activeFile.handle ? 'Reload from disk' : 'This file has no disk handle; reopen it with Open to enable reload')
-    : 'No file open';
-  reloadBtnEl.classList.toggle('dirty', !!activeFile?.externallyModified);
-}
-function updateReloadNotice() {
-  clearTimeout(reloadNoticeTimer);
-  reloadNoticeTimer = null;
-  const activeFile = activeId ? files[activeId] : null;
-  if (!activeFile?.externallyModified) {
-    reloadNoticeEl.classList.remove('show');
-    reloadTextEl.textContent = 'File changed';
-    updateReloadButtonState();
-    return;
-  }
-  reloadTextEl.textContent = unsaved ? 'File changed on disk. Reload will replace unsaved edits.' : 'File changed on disk';
-  reloadNoticeEl.classList.add('show');
-  updateReloadButtonState();
-}
-function showReloadHint(message) {
-  clearTimeout(reloadNoticeTimer);
-  reloadTextEl.textContent = message;
-  reloadNoticeEl.classList.add('show');
-  reloadNoticeTimer = setTimeout(() => {
-    reloadNoticeEl.classList.remove('show');
-    reloadTextEl.textContent = 'File changed';
-    reloadNoticeTimer = null;
-  }, 2400);
-}
-async function reloadActiveFile() {
-  if (!activeId) return;
-  const currentFile = files[activeId];
-  if (!currentFile?.handle) {
-    showReloadHint('Open the file with Open to enable reload.');
-    return;
-  }
-  if (unsaved && !confirm('Reload will replace unsaved edits. Continue?')) return;
-  try {
-    const diskFile = await currentFile.handle.getFile();
-    currentFile.content = await diskFile.text();
-    currentFile.name = diskFile.name || currentFile.name;
-    updateFileSnapshot(currentFile, diskFile);
-    editorEl.value = currentFile.content;
-    docTitleEl.textContent = currentFile.name;
-    unsaved = false;
-    udot.classList.remove('show');
-    buildFileList();
-    renderPreview();
-    updateWC();
-    updateReloadNotice();
-  } catch (err) {
-    console.error('reload 檔案失敗', err);
-  }
-}
-async function checkExternalFileChanges() {
-  if (fileWatchBusy || document.hidden) return;
-  const watchedFiles = Object.values(files).filter(file => file.handle);
-  if (!watchedFiles.length) return;
-  fileWatchBusy = true;
-  try {
-    for (const fileEntry of watchedFiles) {
-      try {
-        const diskFile = await fileEntry.handle.getFile();
-        if (fileEntry.lastModified === null && fileEntry.size === null) {
-          updateFileSnapshot(fileEntry, diskFile);
-          continue;
-        }
-        const changed = diskFile.lastModified !== fileEntry.lastModified || diskFile.size !== fileEntry.size;
-        if (changed) fileEntry.externallyModified = true;
-      } catch (err) {
-        console.warn('檔案變更偵測失敗', err);
-      }
-    }
-  } finally {
-    fileWatchBusy = false;
-    updateReloadNotice();
-  }
-}
-function startFileWatcher() {
-  if (fileWatchTimer) clearInterval(fileWatchTimer);
-  fileWatchTimer = setInterval(checkExternalFileChanges, FILE_WATCH_INTERVAL_MS);
 }
 function buildFileList() {
   fileListEl.innerHTML = '';
@@ -1487,13 +1363,11 @@ document.getElementById('save-btn').addEventListener('click', async () => {
       await writable.close();
       f.handle = handle;
       f.name = handle.name;
-      updateFileSnapshot(f, await handle.getFile());
       persistHandleForFile(activeId);
       docTitleEl.textContent = f.name;
       updateDocumentTitle();
       buildFileList();
       unsaved = false; udot.classList.remove('show');
-      updateReloadNotice();
       return;
     } catch (err) {
       if (err.name === 'AbortError') return;
@@ -1519,12 +1393,6 @@ editorEl.addEventListener('input', () => {
   clearTimeout(renderTimer);
   renderTimer = setTimeout(renderPreview, 150);
   updateWC();
-  updateReloadNotice();
-});
-reloadBtnEl.addEventListener('click', () => { reloadActiveFile(); });
-updateReloadButtonState();
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) checkExternalFileChanges();
 });
 editorEl.addEventListener('keydown', e => {
   if (e.key === 'Tab') { e.preventDefault(); insertAt('  '); return; }
@@ -1749,9 +1617,6 @@ async function restore() {
         content: file.content,
         handle: null,
         sourceKey: file.sourceKey || null,
-        lastModified: null,
-        size: null,
-        externallyModified: false
       };
     });
     await hydratePersistedHandles();
@@ -1892,7 +1757,6 @@ if ('launchQueue' in window && 'files' in LaunchParams.prototype) {
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-startFileWatcher();
 </script>
 </body>
 </html>

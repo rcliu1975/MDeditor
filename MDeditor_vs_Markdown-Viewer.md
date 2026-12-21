@@ -17,14 +17,14 @@
 | 功能 | MDeditor | Markdown-Viewer |
 |---|---|---|
 | 編輯／分割／預覽 | ✅ Edit、Split、Preview | ✅ Edit、Split、Preview |
-| 重新載入檔案 | ✅ Reload active file | 沒有相同的獨立按鈕 |
+| 重新載入檔案 | ❌ 已移除；需重新開啟檔案 | 沒有相同的獨立按鈕 |
 | 主題切換 | ✅ Dark、Light、E-Ink | ✅ Appearance，另外可進 Preview Styling |
 | 字體大小 | ✅ A-、A、A+、A++ | 主要整合在預覽樣式設定 |
 | 字數統計 | ✅ 顯示字數 | ✅ 文件統計與閱讀時間 |
 | 建立新文件 | 在左側欄 | ✅ 右上角 `+` 選單 |
 | 開啟本機檔案 | 在左側欄 | ✅ 右上角 `+` → From files |
 | 從 GitHub 匯入 | ❌ | ✅ `+` → From GitHub |
-| 複製完整 Markdown | ❌ | ✅ Copy Markdown |
+| 複製完整 Markdown | ✅ 右上角工具列 | ✅ Copy Markdown |
 | 匯出 Markdown | 主要靠 Save | ✅ Export → Markdown |
 | 匯出 HTML | ❌ | ✅ |
 | 匯出 PDF | 主要靠瀏覽器列印 | ✅ |
@@ -42,7 +42,7 @@
 MDeditor 目前的右上角工具列比較像「閱讀與檢視控制列」：
 
 ```text
-Reload | Theme | Font Size | Word Count | Edit/Split/Preview | Share
+Theme | Font Size | Word Count | Edit/Split/Preview | Share
 ```
 
 Markdown-Viewer 的右上角則是完整的「文件與工作區操作列」：
