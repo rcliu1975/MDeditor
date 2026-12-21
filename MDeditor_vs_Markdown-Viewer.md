@@ -76,6 +76,206 @@ MDeditor 以每個檔案的 Preview 捲動位置作為主要記憶來源：
 
 Live Share、Comments、Private mode 和完整 Workspace Backup 屬於較大型功能，可以後續再做。
 
+## Markdown-Viewer 的 Rich Markdown 支援
+
+Markdown-Viewer 不只支援一般 Markdown 和程式碼高亮，也會依照 fenced code 的語言名稱，將內容渲染成數學公式、圖表、地圖或 3D 模型。完整語法可參考 [Markdown Reference](https://github.com/ThisIs-Developer/Markdown-Viewer/blob/main/wiki/Markdown-Reference.md)。
+
+### GFM
+
+支援 GitHub-Flavored Markdown，包括表格、Task List、刪除線、Footnote、Alert 等：
+
+````markdown
+## GFM 範例
+
+| 項目 | 狀態 |
+|---|---|
+| Markdown | ✅ |
+| PDF | ⬜ |
+
+- [x] 完成文件
+- [ ] 發布文件
+
+~~刪除線~~
+
+> [!NOTE]
+> 這是一個提示。
+````
+
+也支援自訂的行內語法：
+
+```markdown
+==highlight==
+^superscript^
+~subscript~
+```
+
+### 數學公式
+
+使用 MathJax 渲染 LaTeX：
+
+````markdown
+行內公式：$E = mc^2$
+
+$$
+\int_a^b f(x)\,dx = F(b) - F(a)
+$$
+````
+
+也可以使用 `math` fenced code：
+
+````markdown
+```math
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+```
+````
+
+### Mermaid
+
+適合流程圖、循序圖與狀態圖：
+
+````markdown
+```mermaid
+flowchart TD
+  A[開始] --> B{準備好了嗎？}
+  B -- 是 --> C[發布]
+  B -- 否 --> D[修正]
+```
+````
+
+Mermaid 主要在瀏覽器端渲染，支援放大、複製及下載 PNG／SVG。
+
+### PlantUML
+
+適合 UML sequence diagram 或 class diagram：
+
+````markdown
+```plantuml
+@startuml
+Alice -> Bob: Hello
+Bob --> Alice: Hi
+@enduml
+```
+````
+
+PlantUML 使用遠端 PlantUML Server，失敗時使用 Kroki fallback，因此圖表原始碼會傳送到外部 renderer。
+
+### Graphviz／DOT
+
+適合節點關係圖與依賴圖：
+
+````markdown
+```graphviz
+digraph G {
+  A -> B;
+  B -> C;
+  A -> C;
+}
+```
+````
+
+也可以使用 `dot` fence；Markdown-Viewer 透過 Kroki 渲染。
+
+### D2
+
+D2 是另一種簡潔的圖表描述語言：
+
+````markdown
+```d2
+app -> api -> db
+
+api.shape: hexagon
+db.shape: cylinder
+```
+````
+
+D2 也透過 Kroki 渲染。
+
+### Vega-Lite
+
+適合使用 JSON 描述統計圖表：
+
+````markdown
+```vega-lite
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {
+    "values": [
+      {"name": "A", "value": 28},
+      {"name": "B", "value": 55},
+      {"name": "C", "value": 43}
+    ]
+  },
+  "mark": "bar",
+  "encoding": {
+    "x": {"field": "name", "type": "nominal"},
+    "y": {"field": "value", "type": "quantitative"}
+  }
+}
+```
+````
+
+也接受 `vegalite`；目前透過 Kroki 產生圖表。
+
+### GeoJSON
+
+適合地圖與地理資料：
+
+````markdown
+```geojson
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [121.5654, 25.0330]
+      },
+      "properties": {"name": "Taipei"}
+    }
+  ]
+}
+```
+````
+
+會使用 Leaflet 顯示互動式地圖；地圖圖磚可能需要網路。
+
+### 3D STL
+
+可以直接嵌入 ASCII STL：
+
+````markdown
+```stl
+solid triangle
+  facet normal 0 0 1
+    outer loop
+      vertex 0 0 0
+      vertex 10 0 0
+      vertex 0 10 0
+    endloop
+  endfacet
+endsolid triangle
+```
+````
+
+會使用 Three.js 顯示 3D 模型，支援旋轉、縮放、wireframe 與圖片匯出。大型 STL 會受到檔案大小、頂點數與瀏覽器 WebGL 能力限制。
+
+### Rich Markdown 渲染方式
+
+| 語法 | 功能 | 渲染方式 | 是否需要網路 |
+|---|---|---|---|
+| GFM | 表格、Task、Alert、Footnote | 瀏覽器本地 | 通常不需要 |
+| `$...$`、`$$...$$` | LaTeX 數學 | MathJax | 首次載入可能需要 |
+| `mermaid` | 流程圖 | Mermaid.js，本地 | 通常不需要 |
+| `plantuml` | UML | PlantUML／Kroki | 需要 |
+| `graphviz`／`dot` | 關係圖 | Kroki | 需要 |
+| `d2` | D2 圖表 | Kroki | 需要 |
+| `vega-lite` | 統計圖表 | Kroki | 需要 |
+| `geojson` | 互動地圖 | Leaflet | 圖磚通常需要 |
+| `stl` | 3D 模型 | Three.js，本地 | 通常不需要 |
+
+因此，Markdown-Viewer 的「支援」不代表所有內容都完全離線：Mermaid、MathJax、STL 等主要在瀏覽器處理；PlantUML、Graphviz、D2、Vega-Lite 等會使用遠端服務，圖表原始碼可能離開本機。詳見 [Markdown-Viewer Features](https://github.com/ThisIs-Developer/Markdown-Viewer/blob/main/wiki/Features.md)。
+
 ## 功能比較
 
 | 比較項目 | MDeditor | Markdown-Viewer |
