@@ -714,9 +714,10 @@ updateSyncScrollButton();
 
 let isSyncingEditorScroll = false;
 let isSyncingPreviewScroll = false;
+let restoringViewScroll = false;
 
 editorEl.addEventListener('scroll', () => {
-  if (!syncScrollingEnabled || workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
+  if (restoringViewScroll || !syncScrollingEnabled || workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
   if (isSyncingEditorScroll) {
     isSyncingEditorScroll = false;
     return;
@@ -730,7 +731,7 @@ editorEl.addEventListener('scroll', () => {
 });
 
 previewPane.addEventListener('scroll', () => {
-  if (!syncScrollingEnabled || workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
+  if (restoringViewScroll || !syncScrollingEnabled || workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
   if (isSyncingPreviewScroll) {
     isSyncingPreviewScroll = false;
     return;
@@ -768,21 +769,19 @@ const tabEls = {
   preview: document.getElementById('tab-preview')
 };
 function setView(mode) {
+  const editorScrollTop = editorEl.scrollTop;
+  const previewScrollTop = previewPane.scrollTop;
   if (window.innerWidth <= 700 && mode === 'split') mode = 'edit';
   workspace.className = mode === 'edit' ? 'editor-only' : mode === 'preview' ? 'preview-only' : '';
   Object.entries(tabEls).forEach(([k, el]) => el.classList.toggle('active', k === mode));
   localStorage.setItem('md-view', mode);
 
-  if (mode === 'split' && window.innerWidth > 700) {
-    // 切換回分割模式時進行一次初始同步
-    requestAnimationFrame(() => {
-      const maxEditorScroll = editorEl.scrollHeight - editorEl.clientHeight;
-      if (maxEditorScroll > 0) {
-        const scrollPercentage = editorEl.scrollTop / maxEditorScroll;
-        previewPane.scrollTop = scrollPercentage * (previewPane.scrollHeight - previewPane.clientHeight);
-      }
-    });
-  }
+  requestAnimationFrame(() => {
+    restoringViewScroll = true;
+    editorEl.scrollTop = editorScrollTop;
+    previewPane.scrollTop = previewScrollTop;
+    requestAnimationFrame(() => { restoringViewScroll = false; });
+  });
 }
 tabEls.edit.addEventListener('click',    () => setView('edit'));
 tabEls.split.addEventListener('click',   () => setView('split'));
@@ -1186,6 +1185,8 @@ function newFile(name = 'Untitled', content = '', handle = null) {
     content,
     handle,
     sourceKey: null,
+    editorScrollTop: 0,
+    previewScrollTop: 0,
   };
   buildFileList();
   activateFile(id);
@@ -1293,8 +1294,26 @@ function buildFileList() {
     fileListEl.appendChild(el);
   });
 }
+function saveActiveScrollPosition() {
+  if (!activeId || !files[activeId]) return;
+  files[activeId].editorScrollTop = editorEl.scrollTop;
+  files[activeId].previewScrollTop = previewPane.scrollTop;
+}
+function restoreFileScrollPosition(file) {
+  const editorScrollTop = Number.isFinite(file.editorScrollTop) ? file.editorScrollTop : 0;
+  const previewScrollTop = Number.isFinite(file.previewScrollTop) ? file.previewScrollTop : 0;
+  requestAnimationFrame(() => {
+    restoringViewScroll = true;
+    editorEl.scrollTop = editorScrollTop;
+    previewPane.scrollTop = previewScrollTop;
+    requestAnimationFrame(() => { restoringViewScroll = false; });
+  });
+}
 function activateFile(id) {
-  if (activeId && files[activeId]) files[activeId].content = editorEl.value;
+  if (activeId && files[activeId]) {
+    files[activeId].content = editorEl.value;
+    saveActiveScrollPosition();
+  }
   activeId = id;
   editorEl.value = files[id].content;
   docTitleEl.textContent = files[id].name;
@@ -1303,6 +1322,7 @@ function activateFile(id) {
   buildFileList();
   renderPreview();
   updateWC();
+  restoreFileScrollPosition(files[id]);
   editorEl.focus();
   if (window.innerWidth <= 700) closeSidebar();
 }
@@ -1629,12 +1649,17 @@ document.body.addEventListener('drop', e => {
 
 // ── LocalStorage auto-save ────────────────────────────
 function persist() {
-  if (activeId && files[activeId]) files[activeId].content = editorEl.value;
+  if (activeId && files[activeId]) {
+    files[activeId].content = editorEl.value;
+    saveActiveScrollPosition();
+  }
   const serializableFiles = Object.fromEntries(
     Object.entries(files).map(([id, file]) => [id, {
       name: file.name,
       content: file.content,
-      sourceKey: file.sourceKey || null
+      sourceKey: file.sourceKey || null,
+      editorScrollTop: file.editorScrollTop || 0,
+      previewScrollTop: file.previewScrollTop || 0
     }])
   );
   try {
@@ -1652,6 +1677,8 @@ async function restore() {
         content: file.content,
         handle: null,
         sourceKey: file.sourceKey || null,
+        editorScrollTop: Number.isFinite(file.editorScrollTop) ? file.editorScrollTop : 0,
+        previewScrollTop: Number.isFinite(file.previewScrollTop) ? file.previewScrollTop : 0,
       };
     });
     await hydratePersistedHandles();
