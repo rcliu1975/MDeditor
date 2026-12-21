@@ -276,6 +276,50 @@ endsolid triangle
 
 因此，Markdown-Viewer 的「支援」不代表所有內容都完全離線：Mermaid、MathJax、STL 等主要在瀏覽器處理；PlantUML、Graphviz、D2、Vega-Lite 等會使用遠端服務，圖表原始碼可能離開本機。詳見 [Markdown-Viewer Features](https://github.com/ThisIs-Developer/Markdown-Viewer/blob/main/wiki/Features.md)。
 
+## GitHub 與 Markdown-Viewer 的 Mermaid 渲染差異
+
+GitHub Web 與 Markdown-Viewer 的 Mermaid 渲染方式不同：
+
+| 項目 | GitHub Web | Markdown-Viewer |
+|---|---|---|
+| Mermaid 處理方式 | GitHub 整合的 Markdown／Mermaid 渲染流程 | 瀏覽器端 lazy-load Mermaid library |
+| 是否依賴使用者瀏覽器載入 Mermaid CDN | 通常不需要直接處理 | 需要成功載入 CDN 或其他 library 來源 |
+| 主要限制 | GitHub 支援的 Mermaid 版本與平台規則 | CDN、Proxy、廣告阻擋器、CSP 與瀏覽器載入狀態 |
+| 本機文件 | 可在 GitHub repository 或支援 Markdown 的頁面中查看 | 可直接開啟本機文件，但 renderer 仍需載入 |
+
+因此，同一個 ` ```mermaid ` 文件在 GitHub 可以正常顯示，但在 Markdown-Viewer 可能只顯示原始文字。若最小範例也無法顯示，通常是 Mermaid library 沒有成功載入，而不是 Mermaid 語法錯誤。
+
+最小測試：
+
+````markdown
+```mermaid
+graph TD
+  A --> B
+```
+````
+
+可以在瀏覽器 DevTools 的 Console／Network 搜尋 `mermaid`、`esm.sh` 或 `cdn.jsdelivr.net`，檢查是否有 `Failed to fetch`、CORS、CSP 或網路阻擋錯誤。
+
+### 能否直接使用 GitHub 的方式？
+
+不能直接把 GitHub Web 內部的 Mermaid 服務嵌入 Markdown-Viewer，但可以考慮以下方案：
+
+1. **自行打包或 self-host Mermaid.js（建議）**：把 Mermaid library 放入 Markdown-Viewer 的部署內容，避免依賴外部 CDN。
+2. **使用 GitHub Markdown API**：可以要求 GitHub 以 Markdown／GFM 模式轉換內容，但需要網路、可能受到 Rate Limit／認證限制，且不等於 GitHub Web 的完整預覽流程。[GitHub Markdown API](https://docs.github.com/en/rest/markdown/markdown)
+3. **嵌入 GitHub 頁面或 iframe**：不建議，會受到登入、CSP、跨來源與整合限制，也不適合本機文件工作流程。
+
+最適合 Markdown-Viewer 的方向是自行打包或 self-host Mermaid：
+
+```text
+Markdown-Viewer 內建 Mermaid.js
+        ↓
+瀏覽器本機渲染 Mermaid
+        ↓
+不依賴 esm.sh／jsdelivr 等外部 Mermaid CDN
+```
+
+GitHub 官方支援在 Markdown fenced code 中使用 `mermaid` 語言識別字。[GitHub Creating diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)
+
 ## 功能比較
 
 | 比較項目 | MDeditor | Markdown-Viewer |
