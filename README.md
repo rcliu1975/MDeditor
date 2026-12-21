@@ -2,6 +2,8 @@
 
 一個可安裝、可離線使用的 Markdown Editor / Viewer。畫面風格接近 ChatGPT，支援左側 Markdown 編輯、右側即時預覽、多檔管理、程式碼高亮、工具列快速插入語法、LocalStorage 自動儲存、列印與 PWA 離線使用。
 
+本專案採用 [Apache License 2.0](./LICENSE) 授權。
+
 ---
 
 ## 主要功能
