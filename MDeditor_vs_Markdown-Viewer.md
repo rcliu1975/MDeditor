@@ -30,6 +30,7 @@
 | 匯出 PDF | 主要靠瀏覽器列印 | ✅ |
 | 匯出 PNG | ❌ | ✅ |
 | 同步捲動 | ✅ 右上角工具列可開關 | ✅ 可開關 Sync scrolling |
+| 文件捲動記憶 | ✅ 每個檔案以 Preview 位置為主，Editor 依比例對齊 | 支援同步捲動；文件捲動記憶依其 workspace 行為處理 |
 | 分享 | ✅ 產生分享連結 | ✅ Share Snapshot |
 | 即時協作 | ❌ | ✅ Live Share |
 | 文件評論 | ❌ | ✅ Comments |
@@ -54,6 +55,15 @@ Share | Live Share | Comments | Report | About | Settings
 
 Markdown-Viewer 的右上角工具列原始碼可參考其 [`index.html`](https://github.com/ThisIs-Developer/Markdown-Viewer/blob/main/index.html)。官方 README 也列出 GitHub 匯入、PDF／PNG／HTML 匯出、Share Snapshot、Live Share 與 workspace 管理等功能。[Markdown-Viewer repository](https://github.com/ThisIs-Developer/Markdown-Viewer/)
 
+### 捲動位置行為
+
+MDeditor 以每個檔案的 Preview 捲動位置作為主要記憶來源：
+
+- 切換檔案前保存目前 Preview 位置。
+- 切換檔案後先還原 Preview 位置。
+- Editor 依 Preview 的相對捲動比例對齊。
+- 切換 `Edit / Split / Preview` 模式時，也以 Preview 位置為準。
+
 ### MDeditor 的擴充優先順序
 
 如果要讓 MDeditor 的右上角工具列接近 Markdown-Viewer，建議依序增加：
@@ -61,9 +71,8 @@ Markdown-Viewer 的右上角工具列原始碼可參考其 [`index.html`](https:
 1. `+` 新建／開啟檔案選單
 2. Copy Markdown
 3. Export Markdown／HTML／PDF
-4. Sync scrolling
-5. Settings 選單
-6. GitHub 匯入
+4. Settings 選單
+5. GitHub 匯入
 
 Live Share、Comments、Private mode 和完整 Workspace Backup 屬於較大型功能，可以後續再做。
 
