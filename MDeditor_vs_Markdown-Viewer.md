@@ -29,7 +29,7 @@
 | 匯出 HTML | ❌ | ✅ |
 | 匯出 PDF | 主要靠瀏覽器列印 | ✅ |
 | 匯出 PNG | ❌ | ✅ |
-| 同步捲動 | 目前沒有右上角按鈕 | ✅ 可開關 Sync scrolling |
+| 同步捲動 | ✅ 右上角工具列可開關 | ✅ 可開關 Sync scrolling |
 | 分享 | ✅ 產生分享連結 | ✅ Share Snapshot |
 | 即時協作 | ❌ | ✅ Live Share |
 | 文件評論 | ❌ | ✅ Comments |

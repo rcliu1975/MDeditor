@@ -107,6 +107,7 @@ html,body { height:100%; font-family:var(--font-body); background:var(--bg); col
 #header { height:var(--header-h); background:var(--bg); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 12px; gap:8px; flex-shrink:0; }
 .icon-btn { background:none; border:none; color:var(--text-muted); cursor:pointer; width:30px; height:30px; border-radius:6px; display:grid; place-items:center; font-size:15px; transition:background .13s,color .13s; flex-shrink:0; }
 .icon-btn:hover { background:var(--surface); color:var(--text); }
+.icon-btn.active { background:rgba(16,163,127,.12); color:var(--accent2); }
 .icon-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 #doc-title-wrap { flex:1; min-width:0; display:flex; align-items:center; gap:8px; }
 #doc-title { font-size:13.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
@@ -380,6 +381,21 @@ body.theme-eink .hljs-subst, body.theme-eink .hljs-variable, body.theme-eink .hl
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
           </button>
         </div>
+        <button class="icon-btn active" id="toggle-sync" title="Disable synchronized scrolling" aria-label="Disable synchronized scrolling" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+            <path d="M3 21v-5h5"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="copy-markdown-btn" title="Copy complete Markdown" aria-label="Copy complete Markdown">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="share-btn" title="Get Sharable Link">🔗</button>
         <select id="theme-select" class="theme-select">
           <option value="dark">🌑 Dark</option>
           <option value="light">☀️ Light</option>
@@ -392,13 +408,6 @@ body.theme-eink .hljs-subst, body.theme-eink .hljs-variable, body.theme-eink .hl
           <option value="1.3">A++</option>
         </select>
         <span class="badge" id="word-count" style="display:none"></span>
-        <button class="icon-btn" id="copy-markdown-btn" title="Copy complete Markdown" aria-label="Copy complete Markdown">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect>
-            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-          </svg>
-        </button>
-        <button class="icon-btn" id="share-btn" title="Get Sharable Link">🔗</button>
       </div>
     </header>
 
@@ -628,6 +637,7 @@ const fontSizeSelect = document.getElementById('font-size-select');
 const clearHistoryBtnEl = document.getElementById('clear-history-btn');
 const dropOverlayEl = document.getElementById('drop-overlay');
 const newFileBtnEl = document.getElementById('new-file-btn');
+const syncScrollBtnEl = document.getElementById('toggle-sync');
 const copyMarkdownBtnEl = document.getElementById('copy-markdown-btn');
 const shareBtnEl = document.getElementById('share-btn');
 const shareModalEl = document.getElementById('share-modal');
@@ -686,11 +696,27 @@ async function copyCompleteMarkdown() {
 copyMarkdownBtnEl.addEventListener('click', copyCompleteMarkdown);
 
 // ── Scroll Sync ──────────────────────────────────────
+let syncScrollingEnabled = localStorage.getItem('md-sync-scroll') !== 'false';
+function updateSyncScrollButton() {
+  syncScrollBtnEl.classList.toggle('active', syncScrollingEnabled);
+  syncScrollBtnEl.setAttribute('aria-pressed', String(syncScrollingEnabled));
+  syncScrollBtnEl.title = syncScrollingEnabled
+    ? 'Disable synchronized scrolling'
+    : 'Enable synchronized scrolling';
+  syncScrollBtnEl.setAttribute('aria-label', syncScrollBtnEl.title);
+}
+syncScrollBtnEl.addEventListener('click', () => {
+  syncScrollingEnabled = !syncScrollingEnabled;
+  localStorage.setItem('md-sync-scroll', String(syncScrollingEnabled));
+  updateSyncScrollButton();
+});
+updateSyncScrollButton();
+
 let isSyncingEditorScroll = false;
 let isSyncingPreviewScroll = false;
 
 editorEl.addEventListener('scroll', () => {
-  if (workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
+  if (!syncScrollingEnabled || workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
   if (isSyncingEditorScroll) {
     isSyncingEditorScroll = false;
     return;
@@ -704,7 +730,7 @@ editorEl.addEventListener('scroll', () => {
 });
 
 previewPane.addEventListener('scroll', () => {
-  if (workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
+  if (!syncScrollingEnabled || workspace.className !== '' || window.innerWidth <= 700) return; // 僅在桌面分割模式同步
   if (isSyncingPreviewScroll) {
     isSyncingPreviewScroll = false;
     return;
