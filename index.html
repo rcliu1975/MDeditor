@@ -769,7 +769,6 @@ const tabEls = {
   preview: document.getElementById('tab-preview')
 };
 function setView(mode) {
-  const editorScrollTop = editorEl.scrollTop;
   const previewScrollTop = previewPane.scrollTop;
   if (window.innerWidth <= 700 && mode === 'split') mode = 'edit';
   workspace.className = mode === 'edit' ? 'editor-only' : mode === 'preview' ? 'preview-only' : '';
@@ -778,8 +777,8 @@ function setView(mode) {
 
   requestAnimationFrame(() => {
     restoringViewScroll = true;
-    editorEl.scrollTop = editorScrollTop;
     previewPane.scrollTop = previewScrollTop;
+    alignEditorToPreview();
     requestAnimationFrame(() => { restoringViewScroll = false; });
   });
 }
@@ -1185,7 +1184,6 @@ function newFile(name = 'Untitled', content = '', handle = null) {
     content,
     handle,
     sourceKey: null,
-    editorScrollTop: 0,
     previewScrollTop: 0,
   };
   buildFileList();
@@ -1296,16 +1294,20 @@ function buildFileList() {
 }
 function saveActiveScrollPosition() {
   if (!activeId || !files[activeId]) return;
-  files[activeId].editorScrollTop = editorEl.scrollTop;
   files[activeId].previewScrollTop = previewPane.scrollTop;
 }
+function alignEditorToPreview() {
+  const previewMaxScroll = Math.max(0, previewPane.scrollHeight - previewPane.clientHeight);
+  const editorMaxScroll = Math.max(0, editorEl.scrollHeight - editorEl.clientHeight);
+  const ratio = previewMaxScroll > 0 ? previewPane.scrollTop / previewMaxScroll : 0;
+  editorEl.scrollTop = ratio * editorMaxScroll;
+}
 function restoreFileScrollPosition(file) {
-  const editorScrollTop = Number.isFinite(file.editorScrollTop) ? file.editorScrollTop : 0;
   const previewScrollTop = Number.isFinite(file.previewScrollTop) ? file.previewScrollTop : 0;
   requestAnimationFrame(() => {
     restoringViewScroll = true;
-    editorEl.scrollTop = editorScrollTop;
     previewPane.scrollTop = previewScrollTop;
+    alignEditorToPreview();
     requestAnimationFrame(() => { restoringViewScroll = false; });
   });
 }
@@ -1658,7 +1660,6 @@ function persist() {
       name: file.name,
       content: file.content,
       sourceKey: file.sourceKey || null,
-      editorScrollTop: file.editorScrollTop || 0,
       previewScrollTop: file.previewScrollTop || 0
     }])
   );
@@ -1677,7 +1678,6 @@ async function restore() {
         content: file.content,
         handle: null,
         sourceKey: file.sourceKey || null,
-        editorScrollTop: Number.isFinite(file.editorScrollTop) ? file.editorScrollTop : 0,
         previewScrollTop: Number.isFinite(file.previewScrollTop) ? file.previewScrollTop : 0,
       };
     });
