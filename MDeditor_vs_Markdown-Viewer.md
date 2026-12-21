@@ -42,7 +42,7 @@
 MDeditor 目前的右上角工具列比較像「閱讀與檢視控制列」：
 
 ```text
-Theme | Font Size | Word Count | Edit/Split/Preview | Share
+Edit/Split/Preview | Theme | Font Size | Word Count | Copy | Share
 ```
 
 Markdown-Viewer 的右上角則是完整的「文件與工作區操作列」：
