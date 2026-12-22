@@ -1,5 +1,5 @@
 // Service Worker — MDeditor (with MathJax support)
-const CACHE_NAME = 'md-editor-v4';
+const CACHE_NAME = 'md-editor-v5';
 const SHARED_DATA_URL = './__shared_target__';
 
 const PRECACHE = [
