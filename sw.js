@@ -1,5 +1,5 @@
 // Service Worker — MDeditor (with MathJax support)
-const CACHE_NAME = 'md-editor-v3';
+const CACHE_NAME = 'md-editor-v4';
 const SHARED_DATA_URL = './__shared_target__';
 
 const PRECACHE = [
@@ -12,7 +12,8 @@ const PRECACHE = [
   'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js',
   // MathJax 3 入口（其餘子模組由 MathJax 自身動態載入後也會被 runtime cache 攔截）
-  'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js'
+  'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js',
+  'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js'
 ];
 
 async function storeSharedPayload(payload) {

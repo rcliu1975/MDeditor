@@ -188,6 +188,11 @@ body.theme-eink .view-tab.active { background: #000; color: #fff; }
 .copy-btn { font-size:11px; padding:2px 9px; background:none; border:1px solid var(--border); border-radius:4px; color:var(--text-muted); cursor:pointer; font-family:var(--font-body); transition:all .13s; }
 .copy-btn:hover { background:var(--surface); color:var(--text); }
 .copy-btn.copied { color:var(--accent2); border-color:var(--accent); }
+.mermaid-diagram { margin:1em 0; text-align:center; overflow-x:auto; }
+.mermaid-diagram svg { max-width:100%; height:auto; }
+/* 避免 .md p 的字級與行高撐破 Mermaid 節點文字 */
+.md .mermaid-diagram p { font-size:inherit; line-height:inherit; margin:0; }
+.mermaid-error { padding:7px 13px; font-size:12px; color:#e5534b; border-top:1px solid var(--border); white-space:pre-wrap; }
 
 /* Theme specific preview overrides */
 body:not(.theme-light):not(.theme-eink) .md strong { color: #ffffff; font-weight: 600; }
@@ -1520,6 +1525,71 @@ function renderPreview() {
   if (window.MathJax && MathJax.typesetPromise) {
     MathJax.typesetPromise([previewEl]).catch(err => console.warn('MathJax error:', err));
   }
+
+  // 7. 將 mermaid 區塊畫成圖表
+  renderMermaid();
+}
+
+// ── Mermaid ───────────────────────────────────────────
+// 遇到 mermaid 區塊才載入 library；失敗時保留原始碼並顯示原因。
+const MERMAID_URL = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+const MERMAID_THEMES = { dark: 'dark', light: 'default', eink: 'neutral' };
+const mermaidCache = new Map();   // 主題 + 原始碼 → SVG，避免每次輸入都重畫
+let mermaidPromise = null, mermaidRenderId = 0;
+
+function loadMermaid() {
+  if (!mermaidPromise) {
+    mermaidPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = MERMAID_URL;
+      script.onload = () => resolve(window.mermaid);
+      script.onerror = () => {
+        script.remove();
+        mermaidPromise = null;   // 下次渲染時可重試
+        reject(new Error('無法載入 Mermaid，請檢查網路連線'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return mermaidPromise;
+}
+
+function showMermaidSvg(block, svg) {
+  const diagram = document.createElement('div');
+  diagram.className = 'mermaid-diagram';
+  diagram.innerHTML = svg;
+  block.replaceWith(diagram);
+}
+
+async function renderMermaid() {
+  const theme = MERMAID_THEMES[themeSelect.value] || 'dark';
+  const pending = [];
+  previewEl.querySelectorAll('.code-block code.language-mermaid').forEach(code => {
+    const block = code.closest('.code-block');
+    const source = code.textContent;
+    const key = theme + '\n' + source;
+    if (mermaidCache.has(key)) showMermaidSvg(block, mermaidCache.get(key));
+    else pending.push({ block, source, key });
+  });
+
+  for (const { block, source, key } of pending) {
+    if (!block.isConnected) return;   // 預覽已重新渲染，放棄這一輪
+    const id = `mermaid-svg-${++mermaidRenderId}`;
+    try {
+      const mermaid = await loadMermaid();
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme });
+      const { svg } = await mermaid.render(id, source);
+      if (mermaidCache.size >= 100) mermaidCache.delete(mermaidCache.keys().next().value);
+      mermaidCache.set(key, svg);
+      if (block.isConnected) showMermaidSvg(block, svg);
+    } catch (err) {
+      document.getElementById('d' + id)?.remove();
+      const message = document.createElement('div');
+      message.className = 'mermaid-error';
+      message.textContent = 'Mermaid：' + (err?.message || err);
+      block.appendChild(message);
+    }
+  }
 }
 
 function updateWC() {
@@ -1721,6 +1791,8 @@ function setTheme(theme) {
   else if (theme === 'eink') document.body.classList.add('theme-eink');
   themeSelect.value = theme;
   localStorage.setItem('md-theme', theme);
+  // Mermaid 的配色寫在 SVG 內，換主題時需重畫
+  if (previewEl.querySelector('.mermaid-diagram, code.language-mermaid')) renderPreview();
 }
 themeSelect.addEventListener('change', e => setTheme(e.target.value));
 setTheme(localStorage.getItem('md-theme') || 'dark');
